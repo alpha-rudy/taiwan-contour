@@ -5,6 +5,19 @@
     $ make all   ### to make the default targets
 
     History: 
+    * taiwan-contour-2027:
+      * 台灣本島(taiwan)、蘭嶼(lanyu)、琉球(liuqiu): MOI DLA v2026 20m
+      * 龜山島(guishan)、綠島(ludao): MOI DLA v2020 20m
+      * 澎湖群島(penghu): MOI DLA v2025 20m
+      * 金門群島(kinmen): MOI DLA v2026 20m
+      * 樂山基地(leshan): MOI DLA v2016 20m
+      * 馬祖(matsu)、烏坵(wuqiu)、北方三島(n3islets): JAXA AW3D30 v4.1
+      * 改進做法 (DTM 與 2026 版相同):
+        * 10m 等高線: MOI DTM 由 TWD97 20m 一次 cubic 轉成 WGS84 10m，再以 gdal_contour 產生
+        * AW3D30 不重採樣，直接以 gdal_contour 產生
+        * marker: 由同一份 10m 網格的等高線產生，各層級簡化程度不同
+        * lite (20m 等高線): 同 10m 等高線，但本島為一次 cubic 轉成 60m
+        * HGT 1"、3": 各 DEM 由原始網格一次 cubic 轉成
     * taiwan-contour-2026:
       * 台灣本島(taiwan)、綠島(ludao)、蘭嶼(lanyu)、琉球(liuqiu): MOI DLA v2026 20m
       * 龜山島(guishan): MOI DLA v2020 20m
