@@ -1108,15 +1108,15 @@ $(LITE_2027:%=%-gdal_20_100_500.pbf): %-gdal_20_100_500.pbf: %-c10.gpkg
 		$@
 
 # Label lines: Mapsforge draws only the elevation text along them. They are the
-# contours themselves, simplified more for each zoom (5px at the most), so
+# contours themselves, simplified more for each zoom (9px at the most), so
 # that the text stays on the contour. The coarse grids used before put it aside.
 # A larger tolerance makes longer segments, and so denser labels.
 MARKERS_2027 := 80m 160m 320m 640m 1280m
 MARKER_PBFS_2027 := $(MARKERS_2027:%=moi-2026/taiwan16_10m-marker_%.pbf)
 moi-2026/taiwan16_10m-marker_80m.pbf:   MARKER_EPSILON = 0.00005
-moi-2026/taiwan16_10m-marker_160m.pbf:  MARKER_EPSILON = 0.00012
+moi-2026/taiwan16_10m-marker_160m.pbf:  MARKER_EPSILON = 0.000084
 moi-2026/taiwan16_10m-marker_320m.pbf:  MARKER_EPSILON = 0.0004
-moi-2026/taiwan16_10m-marker_640m.pbf:  MARKER_EPSILON = 0.0008
+moi-2026/taiwan16_10m-marker_640m.pbf:  MARKER_EPSILON = 0.0014
 moi-2026/taiwan16_10m-marker_1280m.pbf: MARKER_EPSILON = 0.0016
 moi-2026/taiwan16_10m-m100.gpkg: moi-2026/taiwan16_10m-c10.gpkg
 	rm -f $@
