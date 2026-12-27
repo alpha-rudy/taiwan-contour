@@ -10,7 +10,7 @@
       * 龜山島(guishan)、綠島(ludao): MOI DLA v2020 20m
       * 澎湖群島(penghu): MOI DLA v2025 20m
       * 金門群島(kinmen): MOI DLA v2026 20m
-      * 樂山基地(leshan): MOI DLA v2016 20m
+      * 樂山基地(leshan): MOI DLA v2016 20m，只補 v2026 的缺口，並依四周的高度差平滑修正
       * 馬祖(matsu)、烏坵(wuqiu)、北方三島(n3islets): JAXA AW3D30 v4.1
       * 改進做法 (DTM 與 2026 版相同):
         * 10m 等高線: MOI DTM 由 TWD97 20m 一次 cubic 轉成 WGS84 10m，再以 gdal_contour 產生

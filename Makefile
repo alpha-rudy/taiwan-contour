@@ -1020,12 +1020,12 @@ aw3d30-%/.unzip:
 # again to 15m) lowers summits by about 4m on average.
 ##############################################################################
 # Sources share the same 20m TWD97 grid, so "near" copies the cells unchanged.
-# Later sources win, in the same order as taiwan16_20m-nodata.tif.
 NATIVE_WARP = gdalwarp -s_srs EPSG:3826 -r near
-moi-2026/taiwan16_20m-native.tif: moi-2026/taiwan_20m.tif moi-2016/taiwan_20m.tif moi-2020/taiwan_20m.tif
+moi-2026/taiwan16_20m-native.tif: moi-2026/taiwan_20m.tif moi-2016/taiwan_20m.tif moi-2020/taiwan_20m.tif tools/fill_void.py
 	rm -f $@
 	$(NATIVE_WARP) -t_srs EPSG:3826 -ot Float32 -co BIGTIFF=YES -dstnodata -32767 $< $@
-	$(NATIVE_WARP) -cutline moi-2026/void_area.shp moi-2016/taiwan_20m.tif $@
+	# Leshan: only the cells that 2026 lacks, shifted to meet the 2026 data around them
+	python3 tools/fill_void.py -c moi-2026/void_area.shp moi-2016/taiwan_20m.tif $@
 	$(NATIVE_WARP) -cutline moi-2026/guishan_ludao.shp moi-2020/taiwan_20m.tif $@
 
 # Sea and negative elevations become 0
