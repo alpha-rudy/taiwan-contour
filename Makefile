@@ -1051,9 +1051,11 @@ moi-2025/penghu_10m-zero.tif: moi-2025/penghu-native0.tif
 moi-2026/taiwan16_60m_cubic-zero.tif: moi-2026/taiwan16_20m-native0.tif
 moi-2026/taiwan16_60m_cubic-zero.tif: WARP_RES = 0.000552327360420
 $(MOI_10M_ZERO): WARP_RES = 0.000092054560070
+# -et 0: exact coordinates. The default approximation puts the contours about 1m south.
 $(MOI_10M_ZERO) moi-2026/taiwan16_60m_cubic-zero.tif:
 	rm -f $@
 	gdalwarp \
+		-et 0 \
 		-t_srs EPSG:4326 \
 		-tr $(WARP_RES) $(WARP_RES) \
 		-r cubic \
