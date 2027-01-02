@@ -13,43 +13,31 @@ LAND_POLYGONS_DIR ?= downloads/land-polygons
 # aw3d30-4.1 references for the Taiwan rules).
 ALOS_DIR ?= aw3d30-4.1
 
+# In the names of the contour files. They are made as Taiwan 2027 is: AW3D30 is
+# contoured on its own grid by gdal_contour, and the marker lines are simplified
+# from those contours (the rules are in the root Makefile).
+FOREIGN_VERSION := 2027
+
 
 ##############################################################################
 # Macro: make-hgt-rule
-# Generate HGT files for a region from ALOS AW3D30 data
+# Recipe for one HGT zip: the AW3D30 grid goes to the HGT grid in one cubic
+# step (tools/dem2hgt.py), as in Taiwan 2027.
 #
 # Parameters:
 #   $(1) - region_name: The identifier for the region (e.g., fujisan, nikko_oze)
-#   $(2) - display_name: Human-readable name for VERSION file (e.g., "Fujisan", "Nikko-Oze")
-#   $(3) - tiles: List of HGT tiles in format NxxxEyyy_AVE_DSM.tif
-#
-# Creates:
-#   $(ALOS_DIR)/$(region_name)_hgtmix.zip - 30m resolution HGT files
-#   $(ALOS_DIR)/$(region_name)_hgt90.zip  - 90m resolution HGT files
-#
-# Example:
-#   FUJISAN_TILES = N034E138_AVE_DSM.tif N034E139_AVE_DSM.tif
-#   $(ALOS_DIR)/.fujisan-hgt: $(ALOS_DIR)/fujisan-zero.tif
-#       $(call make-hgt-rule,fujisan,Fujisan,$(FUJISAN_TILES))
+#   $(2) - display_name: Human-readable name for VERSION file (e.g., "Fujisan")
+#   $(3) - zip: hgtmix or hgt90
+#   $(4) - tiles: List of HGT tiles in format NyyExxx
+#   $(5) - samples: 3601 (1") or 1201 (3")
+#   $(6) - label: 30m or 90m, for the VERSION file
 ##############################################################################
 define make-hgt-rule
-    rm -rf $(ALOS_DIR)/$(1)/input $(ALOS_DIR)/$(1)/output
-    mkdir -p $(ALOS_DIR)/$(1)/input $(ALOS_DIR)/$(1)/output
-    cd $(ALOS_DIR)/$(1)/input && $(foreach tile,$(3),ln -sf ../../$(1)-zero.tif $(tile) && ) true
-    cd $(ALOS_DIR)/$(1) && \
-        ../../tools/aw3d2srtm30.sh && \
-        echo '# $(2) HGT 30m' > output/VERSION
-    cd $(ALOS_DIR)/$(1)/output && \
-        7z a -tzip ../../$(1)_hgtmix.zip *.hgt VERSION && \
-        rm *
-    cd $(ALOS_DIR)/$(1) && \
-        ../../tools/aw3d2srtm90.sh && \
-        echo '# $(2) HGT 90m' > output/VERSION
-    cd $(ALOS_DIR)/$(1)/output && \
-        7z a -tzip ../../$(1)_hgt90.zip *.hgt VERSION && \
-        rm *
-    rm -rf $(ALOS_DIR)/$(1)/input $(ALOS_DIR)/$(1)/output
-    touch $@
+	rm -f $@
+	python3 tools/dem2hgt.py -s $(5) -t '$(4)' -o $(ALOS_DIR)/$(1)/$(3) $<
+	echo '# $(2) HGT $(6)' > $(ALOS_DIR)/$(1)/$(3)/VERSION
+	cd $(ALOS_DIR)/$(1)/$(3) && 7z a -tzip -sdel ../../$(1)_$(3).zip $(addsuffix .hgt,$(4)) VERSION
+	rmdir $(ALOS_DIR)/$(1)/$(3)
 endef
 
 
@@ -60,14 +48,21 @@ endef
 # Parameters:
 #   $(1) - region_name: The identifier for the region (e.g., fujisan)
 #   $(2) - display_name: Human-readable name (e.g., "Fujisan")
-#   $(3) - tiles: List of HGT tiles in format NxxxEyyy_AVE_DSM.tif
+#   $(3) - tiles: List of HGT tiles in format NyyExxx
+#
+# Creates:
+#   $(ALOS_DIR)/$(region_name)_hgtmix.zip - 1" (30m) HGT files
+#   $(ALOS_DIR)/$(region_name)_hgt90.zip  - 3" (90m) HGT files
 ##############################################################################
 define define-foreign-region-hgt
 .PHONY: $(1)-hgts
-$(1)-hgts: $(ALOS_DIR)/.$(1)-hgt
+$(1)-hgts: $(ALOS_DIR)/$(1)_hgtmix.zip $(ALOS_DIR)/$(1)_hgt90.zip
 
-$(ALOS_DIR)/.$(1)-hgt: $(ALOS_DIR)/$(1)-zero.tif
-	$$(call make-hgt-rule,$(1),$(2),$(3))
+$(ALOS_DIR)/$(1)_hgtmix.zip: $(ALOS_DIR)/$(1)-zero.tif tools/dem2hgt.py
+	$$(call make-hgt-rule,$(1),$(2),hgtmix,$(3),3601,30m)
+
+$(ALOS_DIR)/$(1)_hgt90.zip: $(ALOS_DIR)/$(1)-zero.tif tools/dem2hgt.py
+	$$(call make-hgt-rule,$(1),$(2),hgt90,$(3),1201,90m)
 endef
 
 
@@ -83,15 +78,14 @@ endef
 # unresolved cloud/water gaps); 0 is used for sea. `-dstnodata 0` below maps
 # any -9999 void pixel to 0, and the downstream `%-zero.tif` rule strips the
 # nodata flag entirely (-a_nodata none), so a void would surface as a fake
-# 0 m elevation and could produce dense spurious contour rings inland (the
-# pyhgtmap --void-range-max=-50 mask can then never trigger). This is
+# 0 m elevation and could produce dense spurious contour rings inland. This is
 # currently safe: all v4.1 tiles used by every existing region (checked
 # 2026-07: elbrus, annapurna, kashmir, alps_core/eastern/western/fareast,
 # nikko_oze, fujisan, kumano_kodo inland set) contain ZERO -9999 pixels —
 # v4.1 ships void-filled. If a future region's tiles DO contain -9999
 # pixels (check: gdal_calc counting A==-9999), give inland regions a
 # separate merge that keeps `-dstnodata -9999` and skips the `-a_nodata
-# none` step so voids reach pyhgtmap below --void-range-max; keep the
+# none` step, so that gdal_contour leaves the voids out; keep the
 # coastal path (sea must read 0) unchanged.
 ##############################################################################
 define define-foreign-region-nodata
@@ -157,11 +151,11 @@ endef
 define define-coastal-region-outputs
 .PHONY: $(1)-contour $(1)-contour-mix
 
-$(1)-contour: ele_$(1)_10_100_500.pbf
-$(1)-contour-mix: ele_$(1)_10_100_500_mix.pbf
+$(1)-contour: ele_$(1)_10_100_500-$(FOREIGN_VERSION).pbf
+$(1)-contour-mix: ele_$(1)_10_100_500_mix-$(FOREIGN_VERSION).pbf
 
-ele_$(1)_10_100_500.pbf: \
-  $(ALOS_DIR)/$(1)-pygm_10_100_500.pbf
+ele_$(1)_10_100_500-$(FOREIGN_VERSION).pbf: \
+  $(ALOS_DIR)/$(1)-gdal_10_100_500.pbf
 	rm -f tmp-$$@
 	./tools/combine.sh \
 		tmp-$$@ \
@@ -171,10 +165,10 @@ ele_$(1)_10_100_500.pbf: \
 	osmconvert tmp-$$@ -b=$(2),$(4),$(3),$(5) --complete-ways --complete-multipolygons --complete-boundaries --drop-broken-refs -o=$$@
 	rm tmp-$$@
 
-ele_$(1)_10_100_500_mix.pbf: \
+ele_$(1)_10_100_500_mix-$(FOREIGN_VERSION).pbf: \
   $(LAND_POLYGONS_DIR)/$(1)-sealand.pbf \
-  $(ALOS_DIR)/$(1)-pygm_10_50_100_500.pbf \
-  $(ALOS_DIR)/$(1)-marker-pygms.pbf
+  $(ALOS_DIR)/$(1)-gdal_10_50_100_500.pbf \
+  $(ALOS_DIR)/$(1)-marker-gdal.pbf
 	rm -f tmp-$$@
 	./tools/combine.sh \
 		tmp-$$@ \
@@ -202,11 +196,11 @@ endef
 define define-inland-region-outputs
 .PHONY: $(1)-contour $(1)-contour-mix
 
-$(1)-contour: ele_$(1)_10_100_500.pbf
-$(1)-contour-mix: ele_$(1)_10_100_500_mix.pbf
+$(1)-contour: ele_$(1)_10_100_500-$(FOREIGN_VERSION).pbf
+$(1)-contour-mix: ele_$(1)_10_100_500_mix-$(FOREIGN_VERSION).pbf
 
-ele_$(1)_10_100_500.pbf: \
-  $(ALOS_DIR)/$(1)-pygm_10_100_500.pbf
+ele_$(1)_10_100_500-$(FOREIGN_VERSION).pbf: \
+  $(ALOS_DIR)/$(1)-gdal_10_100_500.pbf
 	rm -f tmp-$$@
 	./tools/combine.sh \
 		tmp-$$@ \
@@ -216,10 +210,10 @@ ele_$(1)_10_100_500.pbf: \
 	osmconvert tmp-$$@ -b=$(2),$(4),$(3),$(5) --complete-ways --complete-multipolygons --complete-boundaries --drop-broken-refs -o=$$@
 	rm tmp-$$@
 
-ele_$(1)_10_100_500_mix.pbf: \
+ele_$(1)_10_100_500_mix-$(FOREIGN_VERSION).pbf: \
   $(LAND_POLYGONS_DIR)/$(1)-sealand.pbf \
-  $(ALOS_DIR)/$(1)-pygm_10_50_100_500.pbf \
-  $(ALOS_DIR)/$(1)-marker-pygms.pbf
+  $(ALOS_DIR)/$(1)-gdal_10_50_100_500.pbf \
+  $(ALOS_DIR)/$(1)-marker-gdal.pbf
 	rm -f tmp-$$@
 	./tools/combine.sh \
 		tmp-$$@ \
@@ -264,7 +258,7 @@ endef
 #   $(PREFIX)_BBOX_{LEFT,RIGHT,BOTTOM,TOP}   bounding box in decimal degrees
 #
 # Filename lists are derived here:
-#   HGT tiles   : NxxxEyyy_AVE_DSM.tif        (addsuffix)
+#   HGT tiles   : NyyExxx                     (patsubst)
 #   ALOS tiles  : ALPSMLC30_NxxxEyyy_DSM.tif  (addprefix + addsuffix)
 #
 # The individual define-*-region-* macros remain usable directly.
@@ -276,7 +270,8 @@ endef
 ##############################################################################
 define define-region
 $(call define-foreign-region-all,$(1))
-$(call define-foreign-region-hgt,$(1),$(3),$(addsuffix _AVE_DSM.tif,$($(2)_TILE_IDS)))
+$(call define-foreign-region-hgt,$(1),$(3),$(patsubst N0%,N%,$($(2)_TILE_IDS)))
+CONTOUR_2027 += $(ALOS_DIR)/$(1)
 $(call define-foreign-region-nodata,$(1),$(addprefix ALPSMLC30_,$(addsuffix _DSM.tif,$($(2)_TILE_IDS))))
 $(call define-$(if $(filter coastal,$(4)),foreign,inland)-region-sealand,$(1),$($(2)_BBOX_LEFT),$($(2)_BBOX_RIGHT),$($(2)_BBOX_BOTTOM),$($(2)_BBOX_TOP))
 $(call define-$(4)-region-outputs,$(1),$($(2)_BBOX_LEFT),$($(2)_BBOX_RIGHT),$($(2)_BBOX_BOTTOM),$($(2)_BBOX_TOP))

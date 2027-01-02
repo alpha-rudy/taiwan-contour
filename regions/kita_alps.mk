@@ -14,8 +14,8 @@
 # Tiles: N035-N037 x E137-E138 (6 tiles cover the crop)
 #
 # Outputs:
-#   - ele_kita_alps_10_100_500.pbf       : Standard contour (10m interval)
-#   - ele_kita_alps_10_100_500_mix.pbf   : Contour with markers
+#   - ele_kita_alps_10_100_500-2027.pbf       : Standard contour (10m interval)
+#   - ele_kita_alps_10_100_500_mix-2027.pbf   : Contour with markers
 #   - aw3d30-4.1/kita_alps_hgtmix.zip    : HGT 30m for Garmin devices
 #   - aw3d30-4.1/kita_alps_hgt90.zip     : HGT 90m for Garmin devices
 # =============================================================================

@@ -12,8 +12,8 @@
 # Tiles: N033E126, N034E126
 #
 # Outputs:
-#   - ele_jeju_10_100_500.pbf       : Standard contour (10m interval)
-#   - ele_jeju_10_100_500_mix.pbf   : Contour with markers
+#   - ele_jeju_10_100_500-2027.pbf       : Standard contour (10m interval)
+#   - ele_jeju_10_100_500_mix-2027.pbf   : Contour with markers
 #   - aw3d30-4.1/jeju_hgtmix.zip    : HGT 30m for Garmin devices
 #   - aw3d30-4.1/jeju_hgt90.zip     : HGT 90m for Garmin devices
 # =============================================================================

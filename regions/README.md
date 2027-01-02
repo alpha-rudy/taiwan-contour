@@ -23,8 +23,8 @@ For each region, the build process generates:
 
 | Output File | Description |
 |------------|-------------|
-| `ele_{region}_10_100_500.pbf` | Contour lines at 10m intervals (100m/500m highlighted) |
-| `ele_{region}_10_100_500_mix.pbf` | Contour with zoom-level markers for better rendering |
+| `ele_{region}_10_100_500-2027.pbf` | Contour lines at 10m intervals (100m/500m highlighted) |
+| `ele_{region}_10_100_500_mix-2027.pbf` | Contour with zoom-level markers for better rendering |
 | `aw3d30-4.1/{region}_hgtmix.zip` | 30m HGT files for Garmin devices |
 | `aw3d30-4.1/{region}_hgt90.zip` | 90m HGT files for Garmin devices |
 
@@ -60,10 +60,12 @@ ALOS Tiles (ALPSMLC30_*.tif)
        │
        ├──────────────────┐
        ▼                  ▼
-   pyhgtmap           HGT Export
-       │                  │
-       ▼                  ▼
- Contour PBF        HGT ZIP files
+  gdal_contour       dem2hgt.py (one cubic step)
+  (AW3D30 grid)           │
+       │                  ▼
+       ▼            HGT ZIP files
+ Contour PBF
+  + marker lines (simplified contours)
        │
        ▼
   + Sealand PBF
@@ -244,8 +246,8 @@ The macros in `common.mk` generate these Make targets:
 |--------|-------------|
 | `{region}-all` | Build all outputs |
 | `{region}-hgts` | Build HGT files |
-| `{region}-contour` | Build `ele_{region}_10_100_500.pbf` |
-| `{region}-contour-mix` | Build `ele_{region}_10_100_500_mix.pbf` |
+| `{region}-contour` | Build `ele_{region}_10_100_500-2027.pbf` |
+| `{region}-contour-mix` | Build `ele_{region}_10_100_500_mix-2027.pbf` |
 
 ### Available Macros
 
@@ -362,17 +364,16 @@ If the output appears truncated or missing coastline:
 
 #### Memory Errors
 
-For large regions, pyhgtmap may run out of memory:
+For large regions, the build may run out of memory:
 - Try processing smaller areas separately
 - Increase system swap space
-- Use the `--max-nodes-per-tile` option
 
 ### Verifying Output
 
 View the generated PBF file with:
 
 ```bash
-osmium fileinfo -e ele_{region}_10_100_500.pbf
+osmium fileinfo -e ele_{region}_10_100_500-2027.pbf
 ```
 
 Check contour coverage with QGIS or another GIS tool.

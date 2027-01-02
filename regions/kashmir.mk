@@ -10,8 +10,8 @@
 # Tiles: N034E074, N034E075
 #
 # Outputs:
-#   - ele_kashmir_10_100_500.pbf       : Standard contour (10m interval)
-#   - ele_kashmir_10_100_500_mix.pbf   : Contour with markers
+#   - ele_kashmir_10_100_500-2027.pbf       : Standard contour (10m interval)
+#   - ele_kashmir_10_100_500_mix-2027.pbf   : Contour with markers
 #   - aw3d30-4.1/kashmir_hgtmix.zip    : HGT 30m for Garmin devices
 #   - aw3d30-4.1/kashmir_hgt90.zip     : HGT 90m for Garmin devices
 # =============================================================================

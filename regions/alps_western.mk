@@ -13,8 +13,8 @@
 # Tiles: N044-N046 x E006-E007 (6 tiles cover the crop)
 #
 # Outputs:
-#   - ele_alps_western_10_100_500.pbf       : Standard contour (10m interval)
-#   - ele_alps_western_10_100_500_mix.pbf   : Contour with markers
+#   - ele_alps_western_10_100_500-2027.pbf       : Standard contour (10m interval)
+#   - ele_alps_western_10_100_500_mix-2027.pbf   : Contour with markers
 #   - aw3d30-4.1/alps_western_hgtmix.zip    : HGT 30m for Garmin devices
 #   - aw3d30-4.1/alps_western_hgt90.zip     : HGT 90m for Garmin devices
 # =============================================================================

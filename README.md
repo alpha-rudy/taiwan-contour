@@ -18,6 +18,7 @@
         * marker: 由同一份 10m 網格的等高線產生，各層級簡化程度不同
         * lite (20m 等高線): 同 10m 等高線，但本島為一次 cubic 轉成 60m
         * HGT 1"、3": 各 DEM 由原始網格一次 cubic 轉成
+      * 海外地區 (regions/) 同樣做法: AW3D30 v4.1 不重採樣直接產生等高線，marker 由同一份等高線簡化，HGT 一次 cubic 轉成
     * taiwan-contour-2026:
       * 台灣本島(taiwan)、綠島(ludao)、蘭嶼(lanyu)、琉球(liuqiu): MOI DLA v2026 20m
       * 龜山島(guishan): MOI DLA v2020 20m

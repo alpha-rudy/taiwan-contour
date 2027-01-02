@@ -1078,7 +1078,8 @@ $(MOI_10M_ZERO) moi-2026/taiwan16_60m_cubic-zero.tif:
 
 # AW3D30 is already a WGS84 grid, so it is contoured as is: resampling it to a
 # finer grid adds no detail, and bilinear would lower the summits.
-CONTOUR_2027 := \
+# The foreign regions have added theirs already (regions/common.mk).
+CONTOUR_2027 += \
   moi-2026/taiwan16_10m moi-2026/kinmen_10m moi-2025/penghu_10m \
   aw3d30-4.1/matsu aw3d30-4.1/n3islets aw3d30-4.1/wuqiu
 # Mapsforge writes an elevation only on a segment long enough to hold the text, so
@@ -1113,29 +1114,32 @@ $(LITE_2027:%=%-gdal_20_100_500.pbf): %-gdal_20_100_500.pbf: %-c10.gpkg
 # contours themselves, simplified more for each zoom (9px at the most), so
 # that the text stays on the contour. The coarse grids used before put it aside.
 # A larger tolerance makes longer segments, and so denser labels.
+# The same tolerances serve Taiwan and the foreign regions (regions/common.mk).
 MARKERS_2027 := 80m 160m 320m 640m 1280m
-MARKER_PBFS_2027 := $(MARKERS_2027:%=moi-2026/taiwan16_10m-marker_%.pbf)
-moi-2026/taiwan16_10m-marker_80m.pbf:   MARKER_EPSILON = 0.00005
-moi-2026/taiwan16_10m-marker_160m.pbf:  MARKER_EPSILON = 0.000084
-moi-2026/taiwan16_10m-marker_320m.pbf:  MARKER_EPSILON = 0.0004
-moi-2026/taiwan16_10m-marker_640m.pbf:  MARKER_EPSILON = 0.0014
-moi-2026/taiwan16_10m-marker_1280m.pbf: MARKER_EPSILON = 0.0016
-moi-2026/taiwan16_10m-m100.gpkg: moi-2026/taiwan16_10m-c10.gpkg
+%-marker_80m.pbf:   MARKER_EPSILON = 0.00005
+%-marker_160m.pbf:  MARKER_EPSILON = 0.000084
+%-marker_320m.pbf:  MARKER_EPSILON = 0.0004
+%-marker_640m.pbf:  MARKER_EPSILON = 0.0014
+%-marker_1280m.pbf: MARKER_EPSILON = 0.0016
+%-m100.gpkg: %-c10.gpkg
 	rm -f $@
 	ogr2ogr -f GPKG -where 'CAST(height AS INTEGER) % 100 = 0' $@ $<
 
-$(MARKER_PBFS_2027): moi-2026/taiwan16_10m-marker_%.pbf: moi-2026/taiwan16_10m-m100.gpkg
+define marker-rule
+%-marker_$(1).pbf: %-m100.gpkg
 	python3 tools/contour2pbf.py \
-		-e $(MARKER_EPSILON) \
+		-e $$(MARKER_EPSILON) \
 		-i 100 \
 		--drop-collapsed \
-		-t 'contour_$*' \
+		-t 'contour_$(1)' \
 		-m 500 \
 		-M 1000 \
-		$< \
-		$@
+		$$< \
+		$$@
+endef
+$(foreach level,$(MARKERS_2027),$(eval $(call marker-rule,$(level))))
 
-moi-2026/taiwan16_10m-marker-gdal.pbf: $(MARKER_PBFS_2027)
+%-marker-gdal.pbf: $(foreach level,$(MARKERS_2027),%-marker_$(level).pbf)
 	./tools/combine.sh $@ 1 1 $^
 
 

@@ -45,12 +45,19 @@ def build(job):
     for path, box in sources:
         if box[0] > extent[2] or box[2] < extent[0] or box[1] > extent[3] or box[3] < extent[1]:
             continue
-        inside = np.outer((lats >= box[1]) & (lats <= box[3]), (lons >= box[0]) & (lons <= box[2]))
+        inside = np.outer((lats >= box[1] - 1e-9) & (lats <= box[3] + 1e-9),
+                          (lons >= box[0] - 1e-9) & (lons <= box[2] + 1e-9))
         warped = gdal.Warp('', path, format='MEM', dstSRS='EPSG:4326', outputBounds=extent,
                            width=samples, height=samples, resampleAlg='cubic', srcNodata='None',
                            dstNodata=-9999, outputType=gdal.GDT_Float32,
                            workingType=gdal.GDT_Float64,
                            errorThreshold=0).ReadAsArray()  # exact; tiles agree on their edges to 1m (rounding)
+        # A tile that ends with its source has its last row or column on the very
+        # edge, where nothing can be read: repeat the one before
+        if abs(lats[-1] - box[1]) < 1e-9:
+            warped[-1] = np.where(warped[-1] > -9000, warped[-1], warped[-2])
+        if abs(lons[-1] - box[2]) < 1e-9:
+            warped[:, -1] = np.where(warped[:, -1] > -9000, warped[:, -1], warped[:, -2])
         # Cubic may dip under 0 beside a sea cliff
         land = np.where(warped > -9000, np.maximum(warped, 0), 0)
         out[inside] = np.fmax(out[inside], land[inside])

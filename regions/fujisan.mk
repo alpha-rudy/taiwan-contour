@@ -10,8 +10,8 @@
 # Tiles: N034E138, N034E139, N035E138, N035E139
 #
 # Outputs:
-#   - ele_fujisan_10_100_500.pbf       : Standard contour (10m interval)
-#   - ele_fujisan_10_100_500_mix.pbf   : Contour with markers
+#   - ele_fujisan_10_100_500-2027.pbf       : Standard contour (10m interval)
+#   - ele_fujisan_10_100_500_mix-2027.pbf   : Contour with markers
 #   - aw3d30-4.1/fujisan_hgtmix.zip    : HGT 30m for Garmin devices
 #   - aw3d30-4.1/fujisan_hgt90.zip     : HGT 90m for Garmin devices
 # =============================================================================
